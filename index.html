@@ -42,7 +42,7 @@
 <!-- ============ HERO ============ -->
 <section class="hero" id="inicio">
   <div class="hero-media" data-speed="0.35">
-    <img src="assets/img/stock/hero-barra.jpg" alt="Atleta agachado frente a una barra cargada en un gimnasio a oscuras" width="2200" height="1467">
+    <div class="rot" data-rot="assets/img/stock/hero-barra.jpg,assets/img/stock/hero-2.jpg,assets/img/stock/hero-3.jpg,assets/img/stock/hero-4.jpg" data-alt="Entrenamiento de fuerza en un gimnasio a oscuras"></div>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="fl-mark hero-fl" aria-hidden="true" data-speed="-0.15">FL</div>
@@ -95,7 +95,7 @@
   <div class="terr-pin">
     <div class="terr-track" id="terrTrack">
       <article class="panel">
-        <img src="assets/img/stock/runner-golden.jpg" alt="Corredor en una pista bajo la luz dorada del atardecer" loading="lazy">
+        <div class="rot" data-rot="assets/img/stock/runner-golden.jpg,assets/img/stock/sup-2.jpg,assets/img/stock/sup-3.jpg,assets/img/stock/sup-4.jpg" data-alt="Corredores entrenando al aire libre con luz de atardecer"></div>
         <div class="panel-copy">
           <small>Superación</small>
           <h3>Tu próximo nivel <em>te está esperando.</em></h3>
@@ -103,7 +103,7 @@
         </div>
       </article>
       <article class="panel">
-        <img src="assets/img/stock/gym-mujer.jpg" alt="Mujer concentrada entrenando con una barra en el gimnasio" loading="lazy">
+        <div class="rot" data-rot="assets/img/stock/gym-mujer.jpg,assets/img/stock/men-2.jpg,assets/img/stock/agarre.jpg,assets/img/stock/men-3.jpg" data-alt="Personas concentradas entrenando en el gimnasio"></div>
         <div class="panel-copy">
           <small>Mentalidad</small>
           <h3>La meta es superarte, <em>no compararte.</em></h3>
@@ -111,7 +111,7 @@
         </div>
       </article>
       <article class="panel">
-        <img src="assets/img/stock/grupo-cubierta.jpg" alt="Tres jóvenes empujando juntos una rueda de tractor en un parque" loading="lazy">
+        <div class="rot" data-rot="assets/img/stock/grupo-cubierta.jpg,assets/img/stock/elongacion-grupo.jpg,assets/img/stock/corredores-ciudad.jpg,assets/img/stock/com-2.jpg,assets/img/stock/com-3.jpg" data-alt="Grupos entrenando juntos al aire libre"></div>
         <div class="panel-copy">
           <small>Comunidad</small>
           <h3>Crecer también es <em>compartir el camino.</em></h3>
@@ -119,7 +119,7 @@
         </div>
       </article>
       <article class="panel">
-        <img src="assets/img/stock/hero-sprint.jpg" alt="Atleta en posición de salida sobre una pista de atletismo" loading="lazy">
+        <div class="rot" data-rot="assets/img/stock/hero-sprint.jpg,assets/img/stock/ren-2.jpg,assets/img/stock/ren-3.jpg" data-alt="Atletas en la salida de una pista de atletismo"></div>
         <div class="panel-copy">
           <small>Rendimiento</small>
           <h3>Preparate <em>para dar más.</em></h3>
@@ -171,7 +171,13 @@
     </header>
     <div class="cat-tools">
       <div class="seg" id="seg" role="group" aria-label="Filtrar por categoría"></div>
+      <div class="tools-r">
+      <div class="views" role="group" aria-label="Cambiar vista del catálogo">
+        <button type="button" data-view="grid" aria-pressed="true" aria-label="Ver en grilla" title="Grilla"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/></svg><span>Grilla</span></button>
+        <button type="button" data-view="list" aria-pressed="false" aria-label="Ver en lista" title="Lista"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="4" height="4"/><path d="M11 7h9"/><rect x="4" y="15" width="4" height="4"/><path d="M11 17h9"/></svg><span>Lista</span></button>
+      </div>
       <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar producto" aria-label="Buscar producto"></label>
+      </div>
     </div>
     <p class="result" id="result" aria-live="polite"></p>
     <div class="prods" id="prods"></div>
@@ -181,7 +187,7 @@
 
 <!-- ============ PARALLAX: frase ============ -->
 <section class="quote" aria-label="Frase">
-  <div class="quote-media" data-speed="0.3"><img src="assets/img/stock/sunset-silueta.jpg" alt="" loading="lazy"></div>
+  <div class="quote-media" data-speed="0.3"><div class="rot" data-rot="assets/img/stock/sunset-silueta.jpg,assets/img/stock/q-2.jpg,assets/img/stock/q-3.jpg,assets/img/stock/q-4.jpg" data-alt=""></div></div>
   <div class="quote-copy">
     <p class="q-big" data-words>Todo cambia cuando cambiás tu forma de pensar.</p>
   </div>
@@ -208,7 +214,7 @@
     <header class="sec-head sticky">
       <h2 class="vline">¿Sabés qué <em>estás consumiendo?</em></h2>
       <p>Conocer lo que tomás también es parte del proceso. Estas son las consultas que más recibimos.</p>
-      <img class="faq-img" src="assets/img/stock/barra-manos.jpg" alt="Manos tomando una barra olímpica, en blanco y negro" loading="lazy">
+      <div class="faq-img rot" data-rot="assets/img/stock/barra-manos.jpg,assets/img/stock/mancuerna.jpg,assets/img/stock/faq-2.jpg,assets/img/stock/faq-3.jpg" data-alt="Barras y mancuernas de gimnasio, en blanco y negro"></div>
     </header>
     <div class="faq">
       <details><summary>¿Cómo hago mi pedido en Fitness Life?</summary><p>Agregás los productos a Mi pedido, completás tu nombre y enviás el mensaje por WhatsApp. Te respondemos para confirmar stock, forma de pago y entrega.</p></details>
@@ -223,7 +229,7 @@
 
 <!-- ============ CIERRE ============ -->
 <section class="final" id="contacto">
-  <div class="final-media" data-speed="0.3"><img src="assets/img/stock/ruta-runner.jpg" alt="" loading="lazy"></div>
+  <div class="final-media" data-speed="0.3"><div class="rot" data-rot="assets/img/stock/ruta-runner.jpg,assets/img/stock/fin-2.jpg,assets/img/stock/fin-3.jpg,assets/img/stock/fin-4.jpg" data-alt=""></div></div>
   <div class="final-copy">
     <h2>El cambio <em>empieza con vos.</em></h2>
     <p>Escribinos y armamos tu pedido juntos.</p>
@@ -245,6 +251,7 @@
     </div>
     <p class="credits">Fotografías deportivas: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>. Imágenes de producto: envases originales de cada marca.</p>
     <a class="top" href="#inicio">Volver arriba</a>
+    <p class="madeby">Sitio web realizado por <a href="https://www.instagram.com/levitar.studio/" target="_blank" rel="noopener"><b>Levitar</b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg>@levitar.studio</a></p>
   </div>
 </footer>
 

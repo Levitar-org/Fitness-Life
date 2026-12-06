@@ -125,6 +125,65 @@ $("#name").oninput = $("#notes").oninput = render;
 $("#send").addEventListener("click", e => { if ($("#send").getAttribute("aria-disabled") === "true") e.preventDefault(); });
 $("#q").addEventListener("input", e => { query = e.target.value; drawProds(); });
 
+/* ---------- Vista grilla / lista ---------- */
+let view = "grid";
+try { view = localStorage.getItem("fl-vista") === "list" ? "list" : "grid"; } catch (e) {}
+function setView(v) {
+  view = v;
+  $("#prods").classList.toggle("list", v === "list");
+  $$("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+  try { localStorage.setItem("fl-vista", v); } catch (e) {}
+}
+$$("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+setView(view);
+
+/* ---------- Fotos que rotan (3 a 5 variantes por imagen) ---------- */
+const rots = $$("[data-rot]").map((box, n) => {
+  const srcs = box.dataset.rot.split(","), alt = box.dataset.alt || "";
+  box.innerHTML = srcs.map((src, i) => `<img ${i === 0 ? `src="${src}"` : `data-src="${src}"`} alt="${i === 0 ? alt : ""}" ${i === 0 && n === 0 ? "" : 'loading="lazy"'} decoding="async"${i ? ' aria-hidden="true"' : ""}>`).join("");
+  const imgs = [...box.children];
+  imgs[0].classList.add("on");
+  let dots = null;
+  const host = box.closest(".hero, .panel");
+  if (host && srcs.length > 1) {
+    dots = document.createElement("div"); dots.className = "rot-dots"; dots.setAttribute("aria-hidden", "true");
+    dots.innerHTML = srcs.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("");
+    host.appendChild(dots);
+  }
+  return { box, imgs, dots, i: 0, visible: false, next: Date.now() + 5200 + n * 700 };
+});
+const load = img => new Promise(res => {
+  if (img.dataset.src) { img.src = img.dataset.src; img.removeAttribute("data-src"); }
+  if (img.complete && img.naturalWidth) return res();
+  img.onload = img.onerror = () => res();
+});
+async function advance(r) {
+  const k = (r.i + 1) % r.imgs.length, cur = r.imgs[r.i], nx = r.imgs[k];
+  await load(nx);
+  nx.classList.remove("out"); void nx.offsetWidth;
+  nx.classList.add("on"); cur.classList.remove("on"); cur.classList.add("out");
+  setTimeout(() => cur.classList.remove("out"), 1700);
+  r.i = k;
+  if (r.dots) [...r.dots.children].forEach((d, j) => d.classList.toggle("on", j === k));
+}
+if (!reduce) {
+  const rio = new IntersectionObserver(es => es.forEach(e => {
+    const r = rots.find(x => x.box === e.target); if (!r) return;
+    r.visible = e.isIntersecting;
+    if (e.isIntersecting) load(r.imgs[(r.i + 1) % r.imgs.length]); /* precarga la siguiente */
+  }), { rootMargin: "200px 0px" });
+  rots.forEach(r => rio.observe(r.box));
+  setInterval(() => {
+    if (document.hidden) return;
+    const now = Date.now();
+    rots.forEach(r => {
+      if (r.imgs.length < 2 || now < r.next) return;
+      r.next = now + 5600;
+      if (r.visible) advance(r);
+    });
+  }, 400);
+}
+
 /* ---------- Revelados ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12, rootMargin: "0px 0px -6% 0px" });
 function observe() { $$(".rv:not(.in), .vline:not(.in)").forEach(el => io.observe(el)); }
@@ -156,80 +215,101 @@ $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
 /* ---------- Motor de scroll: parallax y escenas ---------- */
 const bar = $("#bar"), spine = $("#spine"), hero = $(".hero");
 const speeds = $$("[data-speed]"), drifts = $$("[data-drift]"), band = $("[data-band]");
-const terr = $("#territorios"), track = $("#terrTrack"), meter = $("#terrMeter"), panels = $$(".panel img");
+const terr = $("#territorios"), track = $("#terrTrack"), meter = $("#terrMeter"), panels = $$(".panel .rot");
 const wordsEls = $$("[data-words]");
 const navLinks = $$(".nav a"), secs = navLinks.map(a => document.querySelector(a.getAttribute("href")));
 const mobile = () => innerWidth <= 760;
-let lastY = 0;
+let barSolid = null;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+/* Las medidas se toman una sola vez (y al cambiar el tamaño de la página);
+   en cada cuadro de scroll solo se escriben transformaciones, sin leer el layout. */
+let M = null;
+const docTop = el => el.getBoundingClientRect().top + scrollY;
+function measure() {
+  const vh = innerHeight;
+  M = {
+    vh, vw: innerWidth, mob: mobile(),
+    max: document.documentElement.scrollHeight - vh,
+    speeds: speeds.map(el => { const h = el.parentElement; return { el, s: +el.dataset.speed, top: docTop(h), hgt: h.offsetHeight, feat: el.classList.contains("feat") }; }),
+    band: band ? { top: docTop(band.parentElement), hgt: band.parentElement.offsetHeight, half: band.scrollWidth / 2 } : null,
+    terr: terr ? { top: docTop(terr), hgt: terr.offsetHeight, dist: track.scrollWidth - innerWidth, panels: panels.map(r => { const pn = r.parentElement; return { r, left: pn.offsetLeft, w: pn.offsetWidth }; }) } : null,
+    words: wordsEls.map(el => ({ el, top: docTop(el), hgt: el.offsetHeight, ws: [...el.children], n: -1 })),
+    secs: secs.map(sc => sc ? docTop(sc) : Infinity),
+  };
+  lastY = -1;
+}
+let lastY = -1, navCur = -2;
 function frame() {
-  const y = scrollY, vh = innerHeight, max = document.documentElement.scrollHeight - vh;
-  spine.style.transform = `scaleY(${max > 0 ? y / max : 0})`;
-
-  /* header */
-  bar.classList.toggle("solid", y > 40);
-  bar.classList.toggle("hide", y > vh * .8 && y > lastY + 2 && !$("#drawer").classList.contains("on"));
-  if (y < lastY - 2) bar.classList.remove("hide");
+  if (!M) measure();
+  const y = scrollY;
+  if (y === lastY) return;
   lastY = y;
+  const vh = M.vh;
+  spine.style.transform = `scaleY(${M.max > 0 ? Math.min(1, y / M.max) : 0})`;
+
+  const solid = y > 40;
+  if (solid !== barSolid) { barSolid = solid; bar.classList.toggle("solid", solid); }
+
+  let cur = -1; M.secs.forEach((t, i) => { if (t - y < vh * .4) cur = i; });
+  if (cur !== navCur) { navCur = cur; navLinks.forEach((a, i) => a.classList.toggle("on", i === cur)); }
 
   if (reduce) return;
 
-  /* parallax genérico: el elemento se desplaza en relación al centro de su sección */
-  speeds.forEach(el => {
-    const host = el.parentElement, r = host.getBoundingClientRect();
-    if (r.bottom < -200 || r.top > vh + 200) return;
-    const s = +el.dataset.speed;
-    if (mobile() && el.classList.contains("feat")) { el.style.transform = ""; return; }
-    const mid = r.top + r.height / 2 - vh / 2;
-    el.style.transform = `translate3d(0,${(-mid * s).toFixed(1)}px,0)`;
+  M.speeds.forEach(o => {
+    const top = o.top - y;
+    if (top + o.hgt < -200 || top > vh + 200) return;
+    if (M.mob && o.feat) { if (o.el.style.transform) o.el.style.transform = ""; return; }
+    const mid = top + o.hgt / 2 - vh / 2;
+    o.el.style.transform = `translate3d(0,${(-mid * o.s).toFixed(1)}px,0)`;
   });
 
-  /* hero: las dos líneas del titular se separan */
   if (y < vh * 1.2) {
     const p = y / vh;
     drifts.forEach(el => { el.style.transform = `translate3d(${(+el.dataset.drift * p * 18).toFixed(2)}vw,0,0)`; });
   }
 
-  /* banda de categorías */
-  if (band) { const r = band.getBoundingClientRect(); if (r.top < vh && r.bottom > 0) band.style.transform = `translate3d(${(-(y * .35) % (band.scrollWidth / 2)).toFixed(1)}px,0,0)`; }
+  if (M.band) { const t = M.band.top - y; if (t < vh && t + M.band.hgt > 0) band.style.transform = `translate3d(${(-(y * .35) % M.band.half).toFixed(1)}px,0,0)`; }
 
-  /* territorios: scroll horizontal fijado */
-  if (terr && !mobile()) {
-    const r = terr.getBoundingClientRect(), total = r.height - vh;
-    const p = clamp(-r.top / total, 0, 1);
-    const dist = track.scrollWidth - innerWidth;
-    track.style.transform = `translate3d(${(-p * dist).toFixed(1)}px,0,0)`;
-    meter.style.transform = `scaleX(${p})`;
-    panels.forEach(img => {
-      const pr = img.parentElement.getBoundingClientRect();
-      const c = (pr.left + pr.width / 2 - innerWidth / 2) / innerWidth;
-      img.style.setProperty("--px", (c * -6).toFixed(2) + "%");
-    });
+  if (M.terr && !M.mob) {
+    const T = M.terr, top = T.top - y;
+    if (top < vh && top + T.hgt > 0) {
+      const p = clamp(-top / (T.hgt - vh), 0, 1), shift = p * T.dist;
+      track.style.transform = `translate3d(${(-shift).toFixed(1)}px,0,0)`;
+      meter.style.transform = `scaleX(${p.toFixed(4)})`;
+      T.panels.forEach(o => {
+        const left = o.left - shift;
+        if (left > M.vw || left + o.w < 0) return;
+        const c = (left + o.w / 2 - M.vw / 2) / M.vw;
+        o.r.style.transform = `translate3d(${(c * -6).toFixed(2)}%,0,0)`;
+      });
+    }
   }
 
-  /* palabras que se encienden */
-  wordsEls.forEach(el => {
-    const r = el.getBoundingClientRect();
-    if (r.top > vh || r.bottom < 0) return;
-    const p = clamp((vh * .85 - r.top) / (r.height + vh * .35), 0, 1);
-    const ws = el.children, n = Math.round(p * ws.length * 1.05);
-    for (let i = 0; i < ws.length; i++) ws[i].classList.toggle("on", i < n);
+  M.words.forEach(o => {
+    const top = o.top - y;
+    if (top > vh || top + o.hgt < 0) return;
+    const p = clamp((vh * .85 - top) / (o.hgt + vh * .35), 0, 1);
+    const n = Math.round(p * o.ws.length * 1.05);
+    if (n === o.n) return;
+    o.n = n;
+    for (let i = 0; i < o.ws.length; i++) o.ws[i].classList.toggle("on", i < n);
   });
-
-  /* navegación activa */
-  let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < vh * .4) cur = i; });
-  navLinks.forEach((a, i) => a.classList.toggle("on", i === cur));
 }
 
 if (lenis) {
-  const raf = t => { lenis.raf(t); frame(); requestAnimationFrame(raf); };
+  lenis.on("scroll", frame);
+  const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
 } else {
   let tk = false;
   addEventListener("scroll", () => { if (!tk) { tk = true; requestAnimationFrame(() => { tk = false; frame(); }); } }, { passive: true });
-  frame();
 }
-addEventListener("resize", frame);
+let rt;
+const remeasure = () => { clearTimeout(rt); rt = setTimeout(() => { measure(); frame(); }, 120); };
+addEventListener("resize", remeasure);
+addEventListener("load", remeasure);
+if (window.ResizeObserver) new ResizeObserver(remeasure).observe(document.body);
+measure(); frame();
 observe();
 })();
